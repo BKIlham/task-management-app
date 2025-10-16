@@ -3,14 +3,25 @@ import Users from "../models/UserModel.js";
 
 export const getTasks = async (req, res) => {
     try {
+        const whereClause = {
+            user_id: req.userId
+        };
+
+        if (req.query.status) {
+            whereClause.status = req.query.status;
+        }
+
         const tasks = await Tasks.findAll({
-            where: {
-                user_id: req.userId
-            }
+            where: whereClause,
+            order: [
+                ['deadline', 'ASC']
+            ]
         });
+
         res.json(tasks);
     } catch (error) {
         console.log(error);
+        res.status(500).json({ msg: "Server Error" });
     }
 };
 

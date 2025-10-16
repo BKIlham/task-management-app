@@ -1,7 +1,10 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import db from "./config/Database.js";
+import router from "./routes/index.js";
+
 import Users from "./models/UserModel.js";
 import Tasks from "./models/TaskModel.js";
 
@@ -17,9 +20,16 @@ try {
     console.error("Connection error: ", error);
 }
 
-app.use(cors());
+app.use(cors({
+    credentials: true,
+    origin: "http://localhost:3000"
+}));
+
+app.use(cookieParser());
 
 app.use(express.json());
+
+app.use(router);
 
 app.get('/', (req, res) => {
     res.send("API is running...");

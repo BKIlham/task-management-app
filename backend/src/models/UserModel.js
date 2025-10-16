@@ -17,6 +17,9 @@ const Users = db.define("users", {
     },
     password: {
         type: DataTypes.STRING
+    },
+    refresh_token: {
+        type: DataTypes.TEXT
     }
 }, {
     freezeTableName: true

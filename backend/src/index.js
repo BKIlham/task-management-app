@@ -8,6 +8,10 @@ import router from "./routes/index.js";
 import Users from "./models/UserModel.js";
 import Tasks from "./models/TaskModel.js";
 
+// Relasi
+Users.hasMany(Tasks, { foreignKey: 'user_id' });
+Tasks.belongsTo(Users, { foreignKey: 'user_id' });
+
 dotenv.config();
 
 const app = express();

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
+import toast from 'react-hot-toast';
 import { FaUser, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
 
 const Register = () => {
@@ -9,7 +10,6 @@ const Register = () => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [confPassword, setConfPassword] = useState('');
-    const [msg, setMsg] = useState('');
     const navigate = useNavigate();
     const [passwordVisible, setPasswordVisible] = useState(false);
     const [confPasswordVisible, setConfPasswordVisible] = useState(false);
@@ -23,10 +23,11 @@ const Register = () => {
                 password: password,
                 confPassword: confPassword
             });
+            toast.success('Registrasi berhasil! Silakan masuk.');
             navigate("/login");
         } catch (error) {
             if (error.response) {
-                setMsg(error.response.data.msg);
+                toast.error(error.response.data.msg);
             }
         }
     }
@@ -41,11 +42,6 @@ const Register = () => {
 
                 <div className="bg-[var(--color-primary)] p-8 rounded-xl shadow-lg">
                     <form onSubmit={handleRegister}>
-                        {msg && (
-                            <div className="bg-red-200 text-red-800 text-center p-2 rounded-md mb-4">
-                                {msg}
-                            </div>
-                        )}
 
                         <div className="relative mb-4">
                             <FaUser className="absolute top-1/2 left-4 -translate-y-1/2 text-gray-600" />

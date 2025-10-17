@@ -1,4 +1,5 @@
 import React, { useState, useContext } from 'react';
+import toast from 'react-hot-toast';
 import { FaTimes } from 'react-icons/fa';
 import { AuthContext } from '../context/AuthContext';
 
@@ -7,27 +8,30 @@ const AddTask = ({ isOpen, onClose, onTaskAdded }) => {
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [deadline, setDeadline] = useState('');
-    const [msg, setMsg] = useState('');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        try {
-            await axiosJWT.post('http://localhost:5000/tasks', {
-                title: title,
-                description: description,
-                deadline: deadline
-            });
-            
-            setTitle('');
-            setDescription('');
-            setDeadline('');
-            setMsg('');
-            
-            onTaskAdded();
-        } catch (error) {
-            console.error("Gagal menambah tugas:", error);
-            setMsg("Gagal menyimpan tugas. Coba lagi.");
-        }
+        
+        const promise = axiosJWT.post('http://localhost:5000/tasks', {
+            title: title,
+            description: description,
+            deadline: deadline
+        });
+
+        toast.promise(promise, {
+            loading: 'Menyimpan...',
+            success: (response) => {
+                setTitle('');
+                setDescription('');
+                setDeadline('');
+                onTaskAdded(); 
+                return 'Tugas baru berhasil ditambahkan!';
+            },
+            error: (err) => {
+                console.error("Gagal menambah tugas:", err);
+                return "Gagal menyimpan tugas. Coba lagi.";
+            }
+        });
     };
 
     if (!isOpen) return null;
@@ -39,8 +43,6 @@ const AddTask = ({ isOpen, onClose, onTaskAdded }) => {
                     <FaTimes size={20} />
                 </button>
                 <h2 className="text-2xl font-bold mb-6 text-text-dark">Tambah Tugas Baru</h2>
-                
-                {msg && <p className="text-center text-red-500 mb-4">{msg}</p>}
                 
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">

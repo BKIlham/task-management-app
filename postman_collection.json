@@ -1,0 +1,271 @@
+{
+	"info": {
+		"_postman_id": "a5838b09-e419-4978-9982-4ddf9df6e144",
+		"name": "NEXA Task Management API",
+		"description": "# API for Task Management System\n\nThis Postman collection contains all the necessary API endpoints to test the Task Management System application. It covers user authentication and task management (CRUD) functionalities.\n\n## 🚀 Getting Started\n\nBefore you begin, make sure you have set up and selected the **`NEXA Local`** environment. The environment should contain a `baseURL` variable with the value:\n\n`http://localhost:5000/api`\n\n## 🔑 Authentication Flow\n\nThe API uses JWT for authentication with a short-lived access token (20 seconds) and a longer-lived refresh token (1 day) stored in an HTTP-Only cookie.\n\n1. **Login**: Start by running the **`POST Login User`** request. The test script will automatically save the received `accessToken` to an environment variable.\n    \n2. **Access Protected Routes**: All requests in the `Task` folder use this `accessToken` for authorization via a Bearer Token.\n    \n3. **Token Expired?**: If you receive a `401 Unauthorized` error, it means the access token has expired.\n    \n4. **Refresh Token**: Simply run the **`GET Refresh Access Token`** request. A new `accessToken` will be fetched and saved automatically, allowing you to continue testing without logging in again.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "32323630"
+	},
+	"item": [
+		{
+			"name": "User",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"Admin Name\",\r\n    \"username\": \"admin\",\r\n    \"password\": \"password123\",\r\n    \"confPassword\": \"password123\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/register",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const jsonData = pm.response.json();\r",
+									"\r",
+									"if (jsonData.accessToken) {\r",
+									"    pm.environment.set(\"accessToken\", jsonData.accessToken);\r",
+									"    console.log(\"Access Token saved!\");\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"password123\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/login",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh Access Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const jsonData = pm.response.json();\r",
+									"\r",
+									"if (jsonData.accessToken) {\r",
+									"    pm.environment.set(\"accessToken\", jsonData.accessToken);\r",
+									"    console.log(\"New Access Token has been saved!\");\r",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/token",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"token"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/logout",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"logout"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints in this folder are responsible for user account management. This includes user registration, session handling (login/logout), and token refreshment."
+		},
+		{
+			"name": "Task",
+			"item": [
+				{
+					"name": "Create Task",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"title\": \"Review Code\",\r\n    \"description\": \"Mereview Code untuk tes.\",\r\n    \"deadline\": \"2025-10-18T10:00:00.000Z\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/tasks",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"tasks"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Tasks",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/tasks",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"tasks"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Task",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"title\": \"Memperbarui Judul Task\",\r\n    \"status\": \"In Progress\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/tasks/10",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"tasks",
+								"10"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Task",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/tasks/10",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"tasks",
+								"10"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "This folder contains all endpoints for managing user tasks. It covers the full CRUD (Create, Read, Update, Delete) operations.\n\n**Important**: All endpoints in this folder are protected and require a valid Bearer Token. Please run the **Login** or **Refresh Access Token** request first to ensure you are authenticated."
+		}
+	]
+}

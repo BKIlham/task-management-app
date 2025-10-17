@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+@theme {
+  --color-background: #1A1A1A;
+  --color-primary: #DFFF00;
+  --color-text-dark: #1A1A1A;
+  --color-text-light: #FFFFFF;
+  --color-muted: #9CA3AF;
+}

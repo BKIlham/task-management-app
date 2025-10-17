@@ -23,7 +23,7 @@ const Register = () => {
                 password: password,
                 confPassword: confPassword
             });
-            navigate("/");
+            navigate("/login");
         } catch (error) {
             if (error.response) {
                 setMsg(error.response.data.msg);
@@ -104,7 +104,7 @@ const Register = () => {
 
                     <p className="text-center mt-6 text-[var(--color-text-dark)]">
                         Sudah punya akun?{' '}
-                        <Link to="/" className="font-bold hover:underline">
+                        <Link to="/login" className="font-bold hover:underline">
                             Masuk
                         </Link>
                     </p>

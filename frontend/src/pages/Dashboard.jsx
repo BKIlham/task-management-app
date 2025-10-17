@@ -1,11 +1,14 @@
 import React, { useContext, useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
+import AddTask from '../components/AddTask';
 import { AuthContext } from '../context/AuthContext';
+import { FaPlus } from 'react-icons/fa';
 
 const Dashboard = () => {
     const { name, axiosJWT, token } = useContext(AuthContext);
     const [tasks, setTasks] = useState([]);
     const [msg, setMsg] = useState('');
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     useEffect(() => {
         if(token){
@@ -24,7 +27,12 @@ const Dashboard = () => {
             setMsg("Gagal memuat tugas. Coba refresh halaman.");
         }
     }
-
+    
+    const handleTaskAdded = () => {
+        setIsModalOpen(false);
+        getTasks();
+    }
+    
     return (
         <div className="bg-gray-100 min-h-screen">
             <Navbar name={name} /> 
@@ -33,7 +41,16 @@ const Dashboard = () => {
                 <p className="text-gray-600 mt-2">Ini adalah daftar tugas Anda.</p>
                 
                 <div className="mt-8 bg-white p-6 rounded-xl shadow-lg">
-                    <h2 className="text-2xl font-bold mb-4 text-text-dark">Daftar Tugas</h2>
+                    <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-2xl font-bold text-text-dark">Daftar Tugas</h2>
+                        <button 
+                            onClick={() => setIsModalOpen(true)}
+                            className="bg-primary hover:bg-yellow-300 text-text-dark font-bold py-2 px-4 rounded-md flex items-center space-x-2 transition"
+                        >
+                            <FaPlus />
+                            <span>Tambah Tugas</span>
+                        </button>
+                    </div>
                     
                     {msg && <p className="text-center text-gray-500">{msg}</p>}
                     
@@ -63,6 +80,12 @@ const Dashboard = () => {
                     )}
                 </div>
             </main>
+
+            <AddTask 
+                isOpen={isModalOpen} 
+                onClose={() => setIsModalOpen(false)} 
+                onTaskAdded={handleTaskAdded}
+            />
         </div>
     )
 }

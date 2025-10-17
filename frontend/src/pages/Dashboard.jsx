@@ -1,14 +1,20 @@
 import React, { useContext, useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import AddTask from '../components/AddTask';
+import EditTask from '../components/EditTask';
 import { AuthContext } from '../context/AuthContext';
-import { FaPlus } from 'react-icons/fa';
+import { FaPlus, FaEdit, FaTrash } from 'react-icons/fa';
+import toast from 'react-hot-toast';
 
 const Dashboard = () => {
     const { name, axiosJWT, token } = useContext(AuthContext);
     const [tasks, setTasks] = useState([]);
     const [msg, setMsg] = useState('');
+    
     const [isModalOpen, setIsModalOpen] = useState(false);
+    
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [selectedTask, setSelectedTask] = useState(null);
 
     useEffect(() => {
         if(token){
@@ -33,6 +39,31 @@ const Dashboard = () => {
         getTasks();
     }
     
+    const handleDelete = async (taskId) => {
+        if (window.confirm("Apakah Anda yakin ingin menghapus tugas ini?")) {
+            const promise = axiosJWT.delete(`http://localhost:5000/tasks/${taskId}`);
+
+            toast.promise(promise, {
+                loading: 'Menghapus...',
+                success: () => {
+                    getTasks();
+                    return 'Tugas berhasil dihapus!';
+                },
+                error: 'Gagal menghapus tugas.',
+            });
+        }
+    }
+    
+    const handleEdit = (task) => {
+        setSelectedTask(task);
+        setIsEditModalOpen(true);
+    }
+    
+    const handleTaskUpdated = () => {
+        setIsEditModalOpen(false);
+        getTasks();
+    }
+    
     return (
         <div className="bg-gray-100 min-h-screen">
             <Navbar name={name} /> 
@@ -52,14 +83,31 @@ const Dashboard = () => {
                         </button>
                     </div>
                     
-                    {msg && <p className="text-center text-gray-500">{msg}</p>}
                     
                     {tasks.length > 0 ? (
                         <ul className="space-y-4">
                             {tasks.map(task => (
                                 <li key={task.task_id} className="p-4 border rounded-lg shadow-sm bg-gray-50 hover:bg-gray-100 transition">
-                                    <h3 className="font-bold text-lg text-text-dark">{task.title}</h3>
-                                    <p className="text-gray-700 mt-1">{task.description}</p>
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <h3 className="font-bold text-lg text-text-dark">{task.title}</h3>
+                                            <p className="text-gray-700 mt-1">{task.description}</p>
+                                        </div>
+                                        <div className="flex space-x-2 flex-shrink-0 ml-4">
+                                            <button 
+                                                onClick={() => handleEdit(task)}
+                                                className="text-blue-500 hover:text-blue-700"
+                                            >
+                                                <FaEdit />
+                                            </button>
+                                            <button 
+                                                onClick={() => handleDelete(task.task_id)} 
+                                                className="text-red-500 hover:text-red-700"
+                                            >
+                                                <FaTrash />
+                                            </button>
+                                        </div>
+                                    </div>
                                     <div className="mt-2 flex justify-between items-center text-sm text-gray-500">
                                         <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
                                             task.status === 'Done' ? 'bg-green-100 text-green-800' :
@@ -85,6 +133,12 @@ const Dashboard = () => {
                 isOpen={isModalOpen} 
                 onClose={() => setIsModalOpen(false)} 
                 onTaskAdded={handleTaskAdded}
+            />
+            <EditTask 
+                isOpen={isEditModalOpen}
+                onClose={() => setIsEditModalOpen(false)}
+                onTaskUpdated={handleTaskUpdated}
+                task={selectedTask}
             />
         </div>
     )

@@ -18,7 +18,7 @@ const Login = () => {
                 username: username,
                 password: password
             });
-            navigate("/");
+            window.location.href = '/';
         } catch (error) {
             if (error.response) {
                 setMsg(error.response.data.msg);

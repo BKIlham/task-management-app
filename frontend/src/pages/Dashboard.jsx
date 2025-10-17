@@ -14,19 +14,24 @@ const Dashboard = () => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
     const [filterStatus, setFilterStatus] = useState('');
+    const [sortOrder, setSortOrder] = useState('ASC');
 
     useEffect(() => {
         getTasks();
-    }, [filterStatus]);
+    }, [filterStatus, sortOrder]);
 
     const getTasks = async () => {
         setMsg("Memuat tugas...");
         try {
-            const url = filterStatus
-                ? `http://localhost:5000/tasks?status=${filterStatus}`
-                : 'http://localhost:5000/tasks';
+            const params = new URLSearchParams();
+            if (filterStatus) {
+                params.append('status', filterStatus);
+            }
+            if (sortOrder) {
+                params.append('sortOrder', sortOrder);
+            }
             
-            const response = await axiosJWT.get(url);
+            const response = await axiosJWT.get(`http://localhost:5000/tasks?${params.toString()}`);
             setTasks(response.data);
             setMsg('');
         } catch (error) {
@@ -77,6 +82,17 @@ const Dashboard = () => {
                         <h2 className="text-2xl font-bold text-text-dark">Daftar Tugas</h2>
                         
                         <div className="flex items-center gap-4">
+                            <div>
+                                <label className="text-sm font-medium text-gray-700 mr-2">Urutkan:</label>
+                                <select 
+                                    value={sortOrder}
+                                    onChange={(e) => setSortOrder(e.target.value)}
+                                    className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                                >
+                                    <option value="ASC">Deadline Terdekat</option>
+                                    <option value="DESC">Deadline Terjauh</option>
+                                </select>
+                            </div>
                             <div>
                                 <select 
                                     value={filterStatus}

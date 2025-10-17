@@ -10,11 +10,13 @@ export const getTasks = async (req, res) => {
         if (req.query.status) {
             whereClause.status = req.query.status;
         }
+        
+        const orderDirection = req.query.sortOrder === 'DESC' ? 'DESC' : 'ASC';
 
         const tasks = await Tasks.findAll({
             where: whereClause,
             order: [
-                ['deadline', 'ASC']
+                ['deadline', orderDirection]
             ]
         });
 

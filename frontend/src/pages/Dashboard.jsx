@@ -7,25 +7,26 @@ import { FaPlus, FaEdit, FaTrash } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
 const Dashboard = () => {
-    const { name, axiosJWT, token } = useContext(AuthContext);
+    const { name, axiosJWT } = useContext(AuthContext);
     const [tasks, setTasks] = useState([]);
     const [msg, setMsg] = useState('');
-    
     const [isModalOpen, setIsModalOpen] = useState(false);
-    
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
+    const [filterStatus, setFilterStatus] = useState('');
 
     useEffect(() => {
-        if(token){
-            getTasks();
-        }
-    }, [token]);
+        getTasks();
+    }, [filterStatus]);
 
     const getTasks = async () => {
         setMsg("Memuat tugas...");
         try {
-            const response = await axiosJWT.get('http://localhost:5000/tasks');
+            const url = filterStatus
+                ? `http://localhost:5000/tasks?status=${filterStatus}`
+                : 'http://localhost:5000/tasks';
+            
+            const response = await axiosJWT.get(url);
             setTasks(response.data);
             setMsg('');
         } catch (error) {
@@ -33,12 +34,12 @@ const Dashboard = () => {
             setMsg("Gagal memuat tugas. Coba refresh halaman.");
         }
     }
-    
+
     const handleTaskAdded = () => {
         setIsModalOpen(false);
         getTasks();
     }
-    
+
     const handleDelete = async (taskId) => {
         if (window.confirm("Apakah Anda yakin ingin menghapus tugas ini?")) {
             const promise = axiosJWT.delete(`http://localhost:5000/tasks/${taskId}`);
@@ -53,36 +54,52 @@ const Dashboard = () => {
             });
         }
     }
-    
+
     const handleEdit = (task) => {
         setSelectedTask(task);
         setIsEditModalOpen(true);
     }
-    
+
     const handleTaskUpdated = () => {
         setIsEditModalOpen(false);
         getTasks();
     }
-    
+
     return (
         <div className="bg-gray-100 min-h-screen">
-            <Navbar name={name} /> 
+            <Navbar name={name} />
             <main className="container mx-auto mt-8 px-6 pb-8">
                 <h1 className="text-3xl font-bold text-text-dark">Selamat Datang, {name}!</h1>
                 <p className="text-gray-600 mt-2">Ini adalah daftar tugas Anda.</p>
                 
                 <div className="mt-8 bg-white p-6 rounded-xl shadow-lg">
-                    <div className="flex justify-between items-center mb-4">
+                    <div className="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
                         <h2 className="text-2xl font-bold text-text-dark">Daftar Tugas</h2>
-                        <button 
-                            onClick={() => setIsModalOpen(true)}
-                            className="bg-primary hover:bg-yellow-300 text-text-dark font-bold py-2 px-4 rounded-md flex items-center space-x-2 transition"
-                        >
-                            <FaPlus />
-                            <span>Tambah Tugas</span>
-                        </button>
+                        
+                        <div className="flex items-center gap-4">
+                            <div>
+                                <select 
+                                    value={filterStatus}
+                                    onChange={(e) => setFilterStatus(e.target.value)}
+                                    className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                                >
+                                    <option value="">Semua Status</option>
+                                    <option value="To Do">To Do</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Done">Done</option>
+                                </select>
+                            </div>
+                            <button 
+                                onClick={() => setIsModalOpen(true)}
+                                className="bg-primary hover:bg-yellow-300 text-text-dark font-bold py-2 px-4 rounded-md flex items-center space-x-2 transition"
+                            >
+                                <FaPlus />
+                                <span className="hidden md:inline">Tambah Tugas</span>
+                            </button>
+                        </div>
                     </div>
                     
+                    {msg && <p className="text-center text-gray-500">{msg}</p>}
                     
                     {tasks.length > 0 ? (
                         <ul className="space-y-4">

@@ -10,6 +10,18 @@ export const Register = async(req, res) => {
         }
     );
     
+    const userExists = await Users.findOne({
+        where: {
+            username: username
+        }
+    });
+    
+    if (userExists) return res.status(400).json(
+        {
+            msg: "Username sudah digunakan"
+        }
+    );
+    
     const salt = await bycrypt.genSalt();
     const hashPassword = await bycrypt.hash(password, salt);
     
@@ -26,9 +38,9 @@ export const Register = async(req, res) => {
         );
     } catch (error) {
         console.log(error);
-        res.status(400).json(
+        res.status(500).json(
             {
-                msg: "Username sudah Digunakan"
+                msg: "Terjadi kesalahan pada server"
             }
         );
     }  
